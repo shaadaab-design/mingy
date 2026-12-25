@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="A little Christmas snowball adventure.">
+  <title>Snowball Showdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Snowball Showdown game"></canvas>
+    <div class="vignette"></div>
+
+    <section id="title-screen" class="screen">
+      <div class="title-card">
+        <div class="eyebrow"><span class="sparkle">✦</span> A NEW YORK CHRISTMAS <span class="sparkle">✦</span></div>
+        <h1>Snowball<br><em>Showdown</em></h1>
+        <p class="title-copy">A snowy city block full of lights, secrets and very questionable aim.</p>
+        <div class="mode-select">
+          <button class="mode-choice selected" data-mode="third">THIRD PERSON</button>
+          <button class="mode-choice" data-mode="first">FIRST PERSON</button>
+        </div>
+        <div id="music" class="music-panel title-music">
+          <div class="music-heading"><span>♫</span><div><b>OUR LITTLE SOUNDTRACK</b><small id="music-status">Add the two licensed audio files to play</small></div></div>
+          <div class="music-controls">
+            <button id="music-toggle" class="music-button" aria-label="Play music" title="Play / pause">▶</button>
+            <button id="music-track" class="music-track" title="Switch track"><strong id="music-track-name">Season of Love</strong><small>GAMMA SKIES · SWITCH TRACK</small></button>
+            <label class="volume-control" aria-label="Music volume">♪ <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+          </div>
+        </div>
+        <button id="start-button" class="primary-button">Step into the snow <span>→</span></button>
+        <div class="title-foot">MADE WITH A LITTLE CHRISTMAS MAGIC</div>
+      </div>
+      <div class="title-decoration deco-left">❄</div>
+      <div class="title-decoration deco-right">✧</div>
+    </section>
+
+    <section id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-brand"><span class="brand-mark">✦</span> SNOWBALL <b>SHOWDOWN</b></div>
+        <div class="hud-stats">
+          <div class="stat"><small>SCORE</small><strong id="score">0000</strong></div>
+          <div class="stat"><small>SNOWBALLS</small><strong id="ammo">00</strong></div>
+          <div class="stat"><small>HITS</small><strong id="hits">0</strong></div>
+        </div>
+        <button id="pause-button" class="icon-button" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div class="v2-bar"><span id="v2-status"></span><button id="awards-button" class="small-button">🏆</button><div id="village-sign"></div></div>
+      <div class="hud-bottom">
+        <div class="objective"><span class="objective-dot"></span><span id="objective-text">Find a snow pile and walk into a snow pile to grab snowballs</span></div>
+        <div class="hud-actions">
+          <button id="camera-button" class="small-button">THIRD PERSON</button>
+          <button id="pickup-button" class="small-button">PICK UP / USE <kbd>E</kbd></button>
+          <button id="throw-button" class="throw-button">THROW <kbd>SPACE</kbd></button>
+        </div>
+      </div>
+      <div id="crosshair" class="crosshair"><span></span></div>
+      <div id="toast" class="toast"></div>
+      <div id="mobile-help" class="mobile-help">Drag to look · Use the pad to move</div>
+      <div class="mobile-controls">
+        <div id="joystick" class="joystick"><div class="joy-knob"></div></div>
+        <div class="mobile-right">
+          <button id="mobile-pickup" class="mobile-action">＋<small>PICK UP</small></button>
+          <button id="mobile-throw" class="mobile-action throw-mobile">❄<small>THROW</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="screen hidden">
+      <div class="modal-card">
+        <div class="eyebrow">TAKE A BREATHER</div>
+        <h2>Snow break</h2>
+        <p>The village isn't going anywhere.</p>
+        <button id="resume-button" class="primary-button">Back to the snow →</button>
+        <button id="menu-button" class="text-button">Return to title</button>
+      </div>
+    </section>
+
+    <section id="secret-screen" class="screen hidden">
+      <div class="modal-card secret-card">
+        <div class="secret-star">✧</div>
+        <div class="eyebrow">YOU FOUND THE SECRET</div>
+        <h2>A little place<br><em>just for you</em></h2>
+        <p>You found your way through the snow. Now there's one more thing waiting for you...</p>
+        <div class="letter-box">
+          <div class="letter-flourish">❄ &nbsp; ✦ &nbsp; ❄</div>
+          <p id="secret-message">Merry Christmas. I hope this little world makes you smile as much as you make me smile. Thank you for being my favourite person to share the world with. ❤️</p>
+          <div class="letter-signoff">— someone who thinks you're pretty wonderful</div>
+        </div>
+        <button id="close-secret" class="primary-button">Back to our snowy village →</button>
+      </div>
+    </section>
+
+    <audio id="background-music" preload="none" loop></audio>
+    <div id="loading" class="loading">
+      <div class="loading-mark">❄</div>
+      <div class="loading-title">Preparing the village</div>
+      <div class="loading-bar"><span></span></div>
+      <small>FLUFFING THE SNOW...</small>
+    </div>
+    <div id="error-message" class="error-message hidden"></div>
+  </div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
